@@ -1,0 +1,461 @@
+:host {
+  display: block;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0;
+  color: var(--accent);
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.eyebrow span {
+  display: block;
+  width: 1.8rem;
+  height: 1px;
+  background: currentColor;
+}
+
+.experience .eyebrow {
+  color: var(--accent-red);
+}
+
+h1,
+h2 {
+  margin: 1.7rem 0 0;
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+
+h1 {
+  font-size: clamp(3.5rem, 6vw, 5.8rem);
+  line-height: 0.98;
+}
+
+h1 em {
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 800;
+}
+
+.about {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(16rem, 0.85fr);
+  align-items: start;
+  gap: clamp(2.5rem, 7vw, 7rem);
+  padding: clamp(5rem, 9vw, 8rem) clamp(2rem, 10vw, 10rem);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  scroll-margin-top: 6rem;
+}
+
+.about-heading {
+  grid-column: 1 / -1;
+}
+
+.about-heading .eyebrow {
+  color: var(--accent-red);
+}
+
+.about-heading h1 {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  align-items: start;
+  margin: 1.7rem 0 0;
+  color: var(--accent-red);
+  font-family: var(--display);
+  font-size: clamp(6rem, 15vw, 13rem);
+  font-weight: 800;
+  letter-spacing: -0.09em;
+  line-height: 0.76;
+}
+
+.about-heading h1 span:last-child {
+  justify-self: end;
+}
+
+.about-image {
+  position: relative;
+  width: 100%;
+  max-width: 27rem;
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  margin-top: 1rem;
+}
+
+.about-image img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  filter: saturate(0.86);
+}
+
+.about-image > span {
+  display: block;
+  margin-top: 0.8rem;
+  color: var(--soil);
+  font-size: 0.59rem;
+  letter-spacing: 0.12em;
+}
+
+.about-copy {
+  grid-column: 1;
+  grid-row: 2;
+  max-width: 39rem;
+  padding-top: clamp(1.5rem, 5vw, 4.5rem);
+}
+
+.about-copy h2 {
+  max-width: 18ch;
+  margin: 0;
+  color: var(--accent-red);
+  font-family: var(--display);
+  font-size: clamp(2rem, 3.5vw, 3.35rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.97;
+}
+
+.about-copy h2 em {
+  font-style: normal;
+}
+
+.about-copy blockquote {
+  margin: 1.8rem 0 0 clamp(0rem, 2vw, 1.5rem);
+  color: var(--soil);
+  font-size: 0.86rem;
+  line-height: 1.85;
+}
+
+.about-copy blockquote p {
+  margin: 0 0 0.9rem;
+}
+
+.about-copy blockquote .about-intro {
+  color: var(--accent-red);
+  font-family: var(--display);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.035em;
+  line-height: 1.6;
+  text-align: justify;
+  text-transform: uppercase;
+}
+
+.about-copy blockquote p:not(.about-intro) {
+  margin-left: clamp(0rem, 2vw, 1.3rem);
+}
+
+.about-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.5rem;
+  margin-top: 1.7rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid rgba(70, 46, 36, 0.24);
+}
+
+.about-contact a {
+  color: var(--accent-red);
+  font-size: 0.75rem;
+  text-decoration-color: rgba(73, 11, 12, 0.4);
+  text-underline-offset: 0.3rem;
+}
+
+.section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  padding-bottom: 2.5rem;
+}
+
+.section-heading h2 {
+  margin-top: 1.1rem;
+  font-size: clamp(3.2rem, 6vw, 5.7rem);
+  line-height: 1;
+}
+
+.section-heading h2 span {
+  color: var(--accent);
+}
+
+.section-aside {
+  margin: 0 0 0.35rem;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.7;
+  text-align: right;
+}
+
+.folder-section {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-height: min(900px, calc(100svh - 5.5rem));
+  align-items: center;
+  margin-top: 3.5rem;
+  padding: 5rem 12vw;
+  overflow: hidden;
+  background: var(--paper);
+  scroll-margin-top: 6rem;
+}
+
+.experience + .folder-section--wedding {
+  margin-top: 0;
+}
+
+.folder-background {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--folder-image-count), minmax(0, 1fr));
+  gap: 0.3rem;
+  overflow: hidden;
+}
+
+.folder-background img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: cover;
+  filter: saturate(0.72);
+}
+
+.folder-shade {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(29, 18, 14, 0.82), rgba(29, 18, 14, 0.68) 58%, rgba(29, 18, 14, 0.6));
+}
+
+.folder-section--linked,
+.folder-section--linked .eyebrow,
+.folder-section--linked .folder-description {
+  color: var(--paper);
+}
+
+/* The stretched link must use the full section as its containing block. */
+.folder-section--linked .folder-content {
+  position: static;
+}
+
+.folder-section--linked .folder-cta::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  content: "";
+}
+
+.folder-section--linked:has(.folder-cta:focus-visible) {
+  outline: 2px solid var(--paper);
+  outline-offset: -4px;
+}
+
+.folder-content {
+  position: relative;
+  width: 100%;
+  max-width: 76rem;
+  margin: 0 auto;
+}
+
+.folder-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 11rem;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  padding: 0.9rem 1.3rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem 0.9rem 0 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.folder-tab span {
+  font-size: 0.6rem;
+  opacity: 0.7;
+}
+
+.folder-tab--wedding {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.folder-tab--portrait {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.folder-tab--scene {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.folder-tab--gastro {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.folder-tab--voice {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.folder-tab--publications {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.folder-section h2 {
+  max-width: 65rem;
+  margin-top: 1rem;
+  font-size: clamp(3rem, 7vw, 6.7rem);
+  line-height: 0.96;
+}
+
+.folder-description {
+  max-width: 40rem;
+  margin: 1.2rem 0 0;
+  color: var(--paper-muted);
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+
+.folder-cta,
+.folder-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 1.8rem;
+  padding: 0.85rem 1.3rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color 180ms ease, background 180ms ease;
+}
+
+.folder-cta:hover,
+.folder-contact:hover {
+  border-color: var(--accent);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.folder-section--wedding .folder-content {
+  max-width: 88rem;
+}
+
+.folder-section--wedding .folder-description {
+  margin-top: 0.8rem;
+}
+
+.folder-section--wedding .wedding-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.folder-section--wedding .wedding-card,
+.folder-section--wedding .wedding-card:nth-child(4n + 1),
+.folder-section--wedding .wedding-card:nth-child(4n + 4) {
+  grid-column: auto;
+}
+
+@media (max-width: 900px) {
+  .about {
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.9fr);
+    gap: 3rem;
+    padding: 6rem 8vw;
+  }
+
+  .about-heading h1 {
+    font-size: clamp(5.5rem, 16vw, 9rem);
+  }
+
+  .folder-section {
+    min-height: 48rem;
+    padding: 5rem 8vw;
+  }
+}
+
+@media (max-width: 620px) {
+  h1 {
+    font-size: clamp(2.75rem, 10vw, 4.25rem);
+  }
+
+  .about {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    padding: 4.5rem 1.5rem 5rem;
+  }
+
+  .about-heading {
+    grid-column: 1;
+  }
+
+  .about-heading h1 {
+    grid-template-columns: 0.8fr 1.2fr;
+    font-size: clamp(4.2rem, 16vw, 6.4rem);
+  }
+
+  .about-image {
+    width: min(82%, 24rem);
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: center;
+    margin-top: 0;
+  }
+
+  .about-copy {
+    grid-column: 1;
+    grid-row: 2;
+    max-width: none;
+    padding-top: 0;
+  }
+
+  .about-copy h2 {
+    font-size: clamp(2rem, 8vw, 2.8rem);
+  }
+
+  .folder-section {
+    min-height: 0;
+    margin-top: 2.8rem;
+    padding: 3.5rem 1.5rem;
+  }
+
+  .folder-tab {
+    min-width: 9.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .folder-section h2 {
+    font-size: clamp(2.4rem, 10vw, 4rem);
+  }
+
+  .folder-section--wedding .wedding-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 0.7rem;
+  }
+}

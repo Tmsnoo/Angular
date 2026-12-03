@@ -18,7 +18,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { portfolioCategories } from './portfolio-categories';
 import { publicationPlaceholderDescription, publicationProjects } from './publication-projects';
-import { PublicationExitCountdown, publicationExitProgress, publicationScrollY, updatePublicationScrollEffects } from './publication-scroll-effects';
+import { PublicationExitCountdown, publicationExitProgress, publicationScrollY } from './publication-scroll-effects';
 import { weddingStories } from './wedding-stories';
 
 @Component({
@@ -28,67 +28,59 @@ import { weddingStories } from './wedding-stories';
     @if (category(); as currentCategory) {
       <section #galleryPage class="gallery-page" [class.publication-gallery-page]="isPublication()">
         @if (publication(); as project) {
-          @for (image of project.images; track image; let index = $index) {
-            <div class="publication-spread" [class.publication-exit-track]="index === project.images.length - 1">
-              <article class="publication-showcase publication-sheet"
-                [class.publication-sheet--reversed]="isReversedPublication() ? index % 2 === 0 : index % 2 === 1"
-                [attr.aria-label]="'Fotografia ' + (index + 1) + ' z ' + project.images.length">
-                <button
-                  class="publication-stage publication-visual"
-                  type="button"
-                  [attr.aria-label]="'Zamknij katalog ' + currentCategory.name + ' i wróć do publikacji'"
-                  (click)="returnToPublications()"
-                  (pointerenter)="publicationCursorVisible.set(true)"
-                  (pointerleave)="publicationCursorVisible.set(false)">
-                  <img
-                    [src]="image"
-                    [alt]="currentCategory.name + ' — fotografia ' + (index + 1)"
-                    [attr.fetchpriority]="index === 0 ? 'high' : 'auto'"
-                    [attr.loading]="index < 2 ? 'eager' : 'lazy'"
-                    decoding="async">
-                  <span class="visually-hidden">Kliknij zdjęcie, aby zamknąć katalog i wrócić do listy publikacji.</span>
-                </button>
+          <div class="publication-detail-layout">
+            <div class="publication-story-layout">
+              <aside class="publication-info-panel" aria-labelledby="publication-title">
+                <a class="publication-back" routerLink="/publikacje">
+                  <span aria-hidden="true">←</span> Publikacje
+                </a>
+                <div class="publication-info-copy">
+                  <p class="eyebrow">{{ project.number }} / KATALOG</p>
+                  <h1 id="publication-title">{{ project.name }}<span>.</span></h1>
+                  <p>{{ project.description ?? placeholderDescription }}</p>
+                  <a class="publication-original" [href]="project.sourceUrl" target="_blank" rel="noopener noreferrer">
+                    Zobacz oryginalną publikację <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+                <p class="publication-scroll-hint">Przewiń, aby zobaczyć zdjęcia <span aria-hidden="true">↓</span></p>
+              </aside>
 
-                <aside class="publication-panel">
-                  <div class="publication-panel-top">
-                    <a class="publication-back" routerLink="/publikacje">
-                      <span aria-hidden="true">←</span> Publikacje
-                    </a>
-                  </div>
-                  <div class="publication-description">
-                    <p>{{ project.description ?? placeholderDescription }}</p>
-                    <p class="publication-photo-count">Zdjęcie {{ index + 1 }} / {{ project.images.length }}</p>
-                    <a class="publication-original" [href]="project.sourceUrl" target="_blank" rel="noopener noreferrer">
-                      Zobacz oryginalną publikację
-                    </a>
-                  </div>
-                  <div class="publication-caption">
-                    @if (index === 0) {
-                      <h1 class="publication-name">{{ project.name }}</h1>
-                    } @else {
-                      <span class="publication-name">{{ project.name }}</span>
-                    }
-                    <span class="publication-number">{{ project.number }}</span>
-                  </div>
-                  @if (index === project.images.length - 1) {
-                    <div class="publication-exit">
-                      <p class="publication-exit-hint">
-                        Przewiń dalej, aby wrócić do publikacji
-                        <span aria-hidden="true">{{ publicationExitPercent() }}%</span>
-                      </p>
-                      <div class="publication-exit-meter" role="progressbar" aria-label="Powrót do listy publikacji"
-                        aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="publicationExitPercent()">
-                        <span [style.transform]="'scaleX(' + publicationExitPercent() / 100 + ')'"></span>
-                      </div>
-                      @if (publicationExitError()) {
-                        <p role="alert">{{ publicationExitError() }}</p>
-                      }
-                    </div>
-                  }
-                </aside>
-              </article>
+              <div class="publication-photo-list">
+                @for (image of project.images; track image; let index = $index) {
+                  <figure class="publication-photo">
+                    <img
+                      [src]="image"
+                      [alt]="project.name + ' — fotografia ' + (index + 1)"
+                      [attr.loading]="index === 0 ? 'eager' : 'lazy'"
+                      [attr.fetchpriority]="index === 0 ? 'high' : 'auto'"
+                      decoding="async">
+                    <figcaption>{{ project.name }} <span>/ {{ (index + 1).toString().padStart(2, '0') }}</span></figcaption>
+                  </figure>
+                }
+              </div>
             </div>
-          }
+
+            <section #publicationEnd class="publication-next-track" aria-label="Koniec publikacji">
+              <div class="publication-next-viewport">
+                <img
+                  [src]="project.images[project.images.length - 1]"
+                  [alt]="project.name + ' — ostatnia fotografia'"
+                  loading="lazy"
+                  decoding="async">
+                <div class="publication-progress" role="progressbar" aria-label="Postęp do następnej publikacji"
+                  aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="publicationExitPercent()">
+                  <span>{{ publicationExitPercent() }}%</span>
+                  <span class="publication-progress-track">
+                    <span [style.transform]="'scaleX(' + publicationExitPercent() / 100 + ')'"></span>
+                  </span>
+                </div>
+                <p class="publication-exit-hint">Przewiń dalej, aby przejść do następnej publikacji</p>
+                @if (publicationExitError()) {
+                  <p class="publication-exit-error" role="alert">{{ publicationExitError() }}</p>
+                }
+              </div>
+            </section>
+          </div>
         } @else {
           <div class="gallery-heading">
             <a class="back-link" routerLink="/" [fragment]="isWedding() ? 'sluby' : 'portfolio'">
@@ -185,13 +177,8 @@ import { weddingStories } from './wedding-stories';
       </section>
     }
 
-    @if (isPublication()) {
-      <div #publicationCursor class="publication-detail-cursor" [class.is-visible]="publicationCursorVisible()" aria-hidden="true">
-        <span>ZAMKNIJ</span>
-      </div>
-    }
   `,
-  styleUrls: ['./gallery.component.css', './publication-layout.css']
+  styleUrls: ['./gallery.component.css', './publication-layout.css', './publication-detail.css']
 })
 export class GalleryComponent implements AfterViewInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
@@ -201,9 +188,8 @@ export class GalleryComponent implements AfterViewInit, OnDestroy {
   private readonly renderer = inject(Renderer2);
   private readonly zone = inject(NgZone);
   private readonly lightbox = viewChild<ElementRef<HTMLDialogElement>>('lightbox');
-  private readonly publicationCursor = viewChild<ElementRef<HTMLElement>>('publicationCursor');
   private readonly galleryPage = viewChild<ElementRef<HTMLElement>>('galleryPage');
-  private removePointerListener?: () => void;
+  private readonly publicationEnd = viewChild<ElementRef<HTMLElement>>('publicationEnd');
   private removeScrollListener?: () => void;
   private removeResizeListener?: () => void;
   private removeInteractionListeners: (() => void)[] = [];
@@ -211,9 +197,9 @@ export class GalleryComponent implements AfterViewInit, OnDestroy {
   private scrollFrame?: number;
   private lastScrollY = 0;
   private allowPublicationExit = false;
-  private returningToPublications = false;
+  private navigatingToNextPublication = false;
   private destroyed = false;
-  private readonly publicationExitCountdown = new PublicationExitCountdown(() => this.returnToPublications());
+  private readonly publicationExitCountdown = new PublicationExitCountdown(() => this.openNextPublication());
   private headerHeight = 0;
   private reducedMotionQuery?: MediaQueryList;
   private prefersReducedMotion = false;
@@ -230,9 +216,6 @@ export class GalleryComponent implements AfterViewInit, OnDestroy {
   readonly weddings = weddingStories;
   readonly placeholderDescription = publicationPlaceholderDescription;
   readonly publication = computed(() => publicationProjects.find(({ slug }) => slug === this.categorySlug()));
-  readonly isReversedPublication = computed(() => (
-    publicationProjects.findIndex(({ slug }) => slug === this.categorySlug()) % 2 === 1
-  ));
   readonly category = computed(() => (
     portfolioCategories.find(({ slug }) => slug === this.categorySlug())
     ?? weddingStories.find(({ slug }) => slug === this.categorySlug())
@@ -244,7 +227,6 @@ export class GalleryComponent implements AfterViewInit, OnDestroy {
     const url = this.category()?.videoEmbedUrl;
     return url ? this.sanitizer.bypassSecurityTrustResourceUrl(url) : null;
   });
-  readonly publicationCursorVisible = signal(false);
   readonly publicationExitPercent = signal(0);
   readonly publicationExitError = signal('');
   readonly selectedIndex = signal<number | null>(null);
@@ -261,23 +243,12 @@ export class GalleryComponent implements AfterViewInit, OnDestroy {
       this.cancelPublicationExit();
       this.publicationExitPercent.set(0);
       this.publicationExitError.set('');
-      this.returningToPublications = false;
+      this.navigatingToNextPublication = false;
       if (this.isPublication()) {
         this.lastScrollY = 0;
         window.scrollTo({ left: 0, top: 0, behavior: 'instant' });
         this.schedulePublicationScrollUpdate();
       }
-    });
-
-    this.zone.runOutsideAngular(() => {
-      this.removePointerListener = this.renderer.listen('document', 'pointermove', (event: PointerEvent) => {
-        const cursor = this.publicationCursor()?.nativeElement;
-        if (!cursor) {
-          return;
-        }
-        this.renderer.setStyle(cursor, 'left', `${event.clientX}px`);
-        this.renderer.setStyle(cursor, 'top', `${event.clientY}px`);
-      });
     });
   }
 
@@ -345,7 +316,6 @@ export class GalleryComponent implements AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroyed = true;
     this.cancelPublicationExit();
-    this.removePointerListener?.();
     this.removeScrollListener?.();
     this.removeResizeListener?.();
     this.removeInteractionListeners.forEach((remove) => remove());
@@ -367,44 +337,42 @@ export class GalleryComponent implements AfterViewInit, OnDestroy {
     this.scrollFrame = window.requestAnimationFrame(() => {
       this.scrollFrame = undefined;
       const gallery = this.galleryPage()?.nativeElement;
-      if (gallery && this.isPublication()) {
-        const track = gallery.querySelector<HTMLElement>('.publication-exit-track');
-        const lastSheet = track?.querySelector<HTMLElement>('.publication-sheet');
-        if (track && lastSheet) {
-          this.renderer.setStyle(track, '--publication-exit-height', `${lastSheet.offsetHeight}px`, RendererStyleFlags2.DashCase);
-          this.renderer.setStyle(
-            track, '--publication-exit-top',
-            `${Math.min(this.headerHeight, window.innerHeight - lastSheet.offsetHeight)}px`, RendererStyleFlags2.DashCase
-          );
-          const progress = publicationExitProgress(track, lastSheet, this.headerHeight);
-          const percent = Math.round(progress * 100);
-          this.publicationExitPercent.set(percent);
-          this.renderer.setStyle(
-            track, '--publication-exit-scale',
-            String(this.prefersReducedMotion ? 1 : 1 + progress * 0.06), RendererStyleFlags2.DashCase
-          );
-          if (progress === 0) {
-            this.publicationExitError.set('');
-          }
-          this.publicationExitCountdown.update(
-            percent, this.allowPublicationExit, this.returningToPublications || !!this.publicationExitError()
-          );
+      const track = this.publicationEnd()?.nativeElement;
+      const viewport = track?.querySelector<HTMLElement>('.publication-next-viewport');
+      if (gallery && track && viewport && this.isPublication()) {
+        const progress = publicationExitProgress(track, viewport, this.headerHeight);
+        const percent = Math.round(progress * 100);
+        this.publicationExitPercent.set(percent);
+        this.renderer.setStyle(
+          viewport,
+          '--publication-exit-scale',
+          String(this.prefersReducedMotion ? 1 : 0.56 + progress * 0.44),
+          RendererStyleFlags2.DashCase
+        );
+        if (progress === 0) {
+          this.publicationExitError.set('');
         }
+        this.publicationExitCountdown.update(
+          percent, this.allowPublicationExit, this.navigatingToNextPublication || !!this.publicationExitError()
+        );
         this.allowPublicationExit = false;
-        updatePublicationScrollEffects(gallery, this.headerHeight, this.prefersReducedMotion, this.renderer);
       }
     });
   }
 
-  returnToPublications(): void {
-    if (this.returningToPublications) {
+  private openNextPublication(): void {
+    if (this.navigatingToNextPublication) {
       return;
     }
-    this.returningToPublications = true;
+    this.navigatingToNextPublication = true;
     this.cancelPublicationExit();
+    const currentIndex = publicationProjects.findIndex(({ slug }) => slug === this.categorySlug());
+    const nextProject = publicationProjects[currentIndex + 1];
     this.zone.run(() => {
       try {
-        void this.router.navigate(['/publikacje']).then((navigated) => {
+        void this.router.navigate(['/publikacje'], {
+          fragment: nextProject ? `publication-${nextProject.slug}` : 'publication-contact'
+        }).then((navigated) => {
           if (!navigated) {
             this.reportPublicationExitFailure('Navigation was cancelled.');
           }
@@ -421,10 +389,10 @@ export class GalleryComponent implements AfterViewInit, OnDestroy {
   }
 
   private reportPublicationExitFailure(error: unknown): void {
-    console.error('Could not return to the publication list.', error);
+    console.error('Could not open the next publication.', error);
     if (!this.destroyed) {
-      this.returningToPublications = false;
-      this.publicationExitError.set('Nie udało się wrócić automatycznie. Użyj linku „Publikacje”.');
+      this.navigatingToNextPublication = false;
+      this.publicationExitError.set('Nie udało się przejść automatycznie. Użyj linku „Publikacje”.');
     }
   }
 

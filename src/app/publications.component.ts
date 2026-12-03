@@ -9,7 +9,7 @@ import {
   signal,
   viewChild
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { publicationProjects } from './publication-projects';
 import { PublicationExitCountdown, publicationExitProgress, publicationScrollY, updatePublicationScrollEffects } from './publication-scroll-effects';
 
@@ -17,7 +17,7 @@ import { PublicationExitCountdown, publicationExitProgress, publicationScrollY, 
   standalone: true,
   imports: [RouterLink],
   template: `
-    <section #scroller class="publications-page" aria-labelledby="publications-title">
+    <section #scroller id="publikacje" class="publications-page" aria-labelledby="publications-title">
       <header class="publications-heading">
         <a class="back-link" routerLink="/" fragment="publikacje">
           <span aria-hidden="true">←</span> Wszystkie kategorie
@@ -31,6 +31,7 @@ import { PublicationExitCountdown, publicationExitProgress, publicationScrollY, 
         @for (project of projects; track project.slug; let index = $index) {
           <a
             class="publication-card publication-sheet"
+            [id]="'publication-' + project.slug"
             [class.publication-sheet--reversed]="index % 2 === 1"
             [routerLink]="['/publikacje', project.slug]"
             [attr.aria-label]="'Otwórz publikację: ' + project.name"
@@ -56,7 +57,7 @@ import { PublicationExitCountdown, publicationExitProgress, publicationScrollY, 
       </nav>
 
       <div #contactTrack class="publication-contact-track">
-        <section #contact class="publication-contact" aria-labelledby="publication-contact-title">
+        <section #contact id="publication-contact" class="publication-contact" aria-labelledby="publication-contact-title">
           <div>
             <p class="eyebrow">KONTAKT / WSPÓŁPRACA</p>
             <h2 id="publication-contact-title">Masz pomysł?<br><em>Porozmawiajmy.</em></h2>
@@ -130,7 +131,8 @@ export class PublicationsComponent implements AfterViewInit, OnDestroy {
   constructor(
     private readonly renderer: Renderer2,
     private readonly zone: NgZone,
-    private readonly router: Router
+    private readonly router: Router,
+    private readonly route: ActivatedRoute
   ) {}
 
   ngAfterViewInit(): void {
@@ -162,7 +164,22 @@ export class PublicationsComponent implements AfterViewInit, OnDestroy {
     this.reducedMotionQuery.addEventListener('change', this.onMotionPreferenceChange);
     this.renderer.addClass(document.documentElement, 'publications-scroll-snap');
     updateHeaderHeight();
-    window.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+    const fragment = this.route.snapshot.fragment;
+    if (fragment) {
+      requestAnimationFrame(() => {
+        const target = document.getElementById(fragment);
+        if (target) {
+          window.scrollTo({
+            top: window.scrollY + target.getBoundingClientRect().top - this.headerHeight,
+            behavior: 'instant'
+          });
+        } else {
+          window.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+        }
+      });
+    } else {
+      window.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+    }
     this.resizeObserver = new ResizeObserver(updateHeaderHeight);
     this.resizeObserver.observe(this.contact().nativeElement);
     if (header) {

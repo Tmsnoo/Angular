@@ -7,12 +7,143 @@
   padding-bottom: 4rem;
 }
 
+.gallery-page.publication-gallery-page {
+  min-height: 0;
+  padding-bottom: 0;
+}
+
+.publication-showcase {
+  overflow: hidden;
+}
+
+.publication-exit-track {
+  min-height: calc(var(--publication-exit-height, 100svh) + 75svh);
+  overflow: clip;
+}
+
+.publication-exit-track .publication-showcase {
+  position: sticky;
+  top: var(--publication-exit-top, var(--site-header-height, 14rem));
+}
+
+.publication-exit-track .publication-panel {
+  grid-template-rows: auto 1fr auto auto;
+}
+
+.publication-exit-track .publication-stage img {
+  scale: var(--publication-exit-scale, 1);
+  transition: filter 450ms ease;
+}
+
+.publication-exit-hint {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+  color: var(--publication-muted);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.publication-exit-hint span {
+  font-variant-numeric: tabular-nums;
+}
+
+.publication-exit-meter {
+  height: 0.15rem;
+  overflow: hidden;
+  background: #ddd;
+}
+
+.publication-exit-meter span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--publication-ink);
+  transform-origin: left;
+}
+
+.publication-stage {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  place-items: center;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  background: var(--publication-surface);
+  cursor: none;
+}
+
+.publication-back {
+  align-self: flex-start;
+  color: #4a3b32;
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+
+.publication-back span {
+  margin-right: 0.5rem;
+  color: var(--accent-red);
+}
+
+.publication-description > p {
+  margin: 0 0 1.5rem;
+}
+
+.publication-photo-count {
+  color: #786b60;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+}
+
+.publication-original {
+  display: inline-block;
+  margin-top: 1rem;
+  color: #4a3b32;
+  font-size: 0.7rem;
+  text-underline-offset: 0.25rem;
+}
+
+.publication-detail-cursor {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: white;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(0.45rem, -0.8rem);
+  transition: opacity 120ms ease;
+  mix-blend-mode: difference;
+}
+
+.publication-detail-cursor.is-visible {
+  opacity: 1;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
 .gallery-heading {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: end;
   gap: 1rem 2rem;
-  padding: 3rem 8vw 2rem;
+  padding: clamp(2.5rem, 6vw, 5rem) 8vw 2rem;
 }
 
 .back-link {
@@ -42,9 +173,9 @@
 h1 {
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(3.5rem, 7vw, 6rem);
-  font-weight: 500;
-  letter-spacing: -0.07em;
+  font-size: clamp(2.6rem, 6vw, 5rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
   line-height: 1;
 }
 
@@ -67,47 +198,42 @@ h1 span {
 
 .gallery-meta a,
 .video-section > a {
-  color: var(--paper);
+  color: var(--ink);
   font-size: 0.73rem;
   text-decoration-color: var(--accent);
   text-underline-offset: 0.3rem;
 }
 
-.gallery-meta a span,
-.video-section > a span {
-  margin-left: 0.45rem;
-  color: var(--accent);
-}
-
 .photo-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
-  gap: 1rem;
+  column-count: 3;
+  column-gap: clamp(0.45rem, 0.9vw, 0.85rem);
+  column-fill: balance;
   padding: 0 6vw;
 }
 
 .photo-card {
   position: relative;
-  display: block;
-  min-width: 0;
+  display: inline-block;
+  width: 100%;
+  margin: 0 0 clamp(0.45rem, 0.9vw, 0.85rem);
   overflow: hidden;
   padding: 0;
   border: 0;
-  background: #22211f;
+  background: var(--paper);
   cursor: zoom-in;
+  break-inside: avoid;
 }
 
 .photo-card img {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
+  height: auto;
+  filter: saturate(0.88);
   transition: filter 350ms ease, transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .photo-card:hover img {
-  filter: brightness(1.07);
+  filter: saturate(1) brightness(1.04);
   transform: scale(1.025);
 }
 
@@ -119,7 +245,7 @@ h1 span {
   font-size: 0.61rem;
   letter-spacing: 0.07em;
   opacity: 0;
-  text-shadow: 0 1px 5px #000;
+  text-shadow: 0 1px 5px var(--ink);
   transition: opacity 180ms ease;
 }
 
@@ -138,7 +264,7 @@ h1 span {
 .video-frame {
   width: min(100%, 70rem);
   aspect-ratio: 16 / 9;
-  background: #090909;
+  background: var(--paper);
 }
 
 .video-frame iframe {
@@ -182,13 +308,13 @@ h1 span {
   max-height: 92vh;
   overflow: visible;
   padding: 2rem;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  background: rgba(15, 15, 14, 0.97);
-  color: var(--paper);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .lightbox::backdrop {
-  background: rgba(0, 0, 0, 0.88);
+  background: var(--paper);
   backdrop-filter: blur(7px);
 }
 
@@ -214,10 +340,10 @@ h1 span {
   width: 2.75rem;
   height: 2.75rem;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid var(--line);
   border-radius: 50%;
-  background: rgba(20, 20, 19, 0.8);
-  color: white;
+  background: var(--paper);
+  color: var(--ink);
   cursor: pointer;
   font-size: 1.2rem;
 }
@@ -254,7 +380,7 @@ h1 span {
 }
 
 .gallery-missing h1 {
-  color: var(--paper);
+  color: var(--ink);
 }
 
 .gallery-missing a {
@@ -264,12 +390,16 @@ h1 span {
 
 @media (max-width: 900px) {
   .photo-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-count: 2;
     padding: 0 4vw;
   }
 }
 
 @media (max-width: 620px) {
+  .publication-detail-cursor {
+    display: none;
+  }
+
   .gallery-heading {
     grid-template-columns: 1fr;
     gap: 1rem;
@@ -290,13 +420,13 @@ h1 span {
   }
 
   .photo-grid {
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
+    column-count: 1;
+    column-gap: 0;
     padding: 0 1rem;
   }
 
-  .photo-card img {
-    aspect-ratio: 5 / 4;
+  .photo-card {
+    margin-bottom: 0.6rem;
   }
 
   .gallery-pagination {
@@ -331,7 +461,33 @@ h1 span {
   }
 }
 
+@media (hover: hover) {
+  .publication-stage {
+    cursor: none;
+  }
+}
+
+@media (hover: none) {
+  .publication-detail-cursor {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .publication-exit-track .publication-stage img {
+    scale: none;
+    transition: none;
+  }
+
+  .publication-detail-cursor {
+    display: none;
+    transition: none;
+  }
+
+  .publication-stage {
+    cursor: pointer;
+  }
+
   .photo-card img,
   .photo-index,
   .gallery-pagination a {

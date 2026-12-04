@@ -63,13 +63,15 @@ and slow title blur (up to 4 px). Clicking a photograph or using its back link
 returns to the publication list. Reduced-motion preferences disable the parallax
 and title effects.
 
-The last photograph of each publication stays in view for an additional 75% of
-the viewport's height of scrolling. It enlarges by up to 6%, while the progress
-bar fills. At 100%, the gallery returns to `/publikacje` after the same 350 ms exit
-delay used by the contact section. Further downward scrolling does not postpone
-the return; scrolling up reverses the zoom and cancels it. Safari's elastic bounce
-outside the page's scroll range does not count as upward scrolling. Reduced motion disables
-the enlargement. Navigation failures are logged and displayed alongside the bar.
+The last photograph of each publication stays in view for an additional 300% of
+the viewport's height of scrolling. A fixed side progress indicator remains
+visible throughout the gallery and fills during this extended scroll. The
+photograph enlarges by up to 6%. At 100%, the gallery returns to `/publikacje`
+after the same 350 ms exit delay used by the contact section. Further downward
+scrolling does not postpone the return; scrolling up reverses the zoom and
+cancels it. Safari's elastic bounce outside the page's scroll range does not
+count as upward scrolling. Reduced motion disables the enlargement. Navigation
+failures are logged and displayed alongside the bar.
 
 Edit publication text shown inside individual galleries in `src/app/publication-projects.ts` using each project's
 optional `description`. Projects without one display a 500-character Lorem ipsum

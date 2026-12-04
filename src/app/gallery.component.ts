@@ -67,19 +67,19 @@ import { weddingStories } from './wedding-stories';
                   [alt]="project.name + ' — ostatnia fotografia'"
                   loading="lazy"
                   decoding="async">
-                <div class="publication-progress" role="progressbar" aria-label="Postęp do następnej publikacji"
-                  aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="publicationExitPercent()">
-                  <span>{{ publicationExitPercent() }}%</span>
-                  <span class="publication-progress-track">
-                    <span [style.transform]="'scaleX(' + publicationExitPercent() / 100 + ')'"></span>
-                  </span>
-                </div>
                 <p class="publication-exit-hint">Przewiń dalej, aby przejść do następnej publikacji</p>
                 @if (publicationExitError()) {
                   <p class="publication-exit-error" role="alert">{{ publicationExitError() }}</p>
                 }
               </div>
             </section>
+            <div class="publication-progress" role="progressbar" aria-label="Postęp do następnej publikacji"
+              aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="publicationExitPercent()">
+              <span>{{ publicationExitPercent() }}%</span>
+              <span class="publication-progress-track">
+                <span [style.transform]="'scaleY(' + publicationExitPercent() / 100 + ')'"></span>
+              </span>
+            </div>
           </div>
         } @else {
           <div class="gallery-heading">

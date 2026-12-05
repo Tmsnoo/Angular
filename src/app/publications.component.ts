@@ -11,13 +11,13 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { publicationProjects } from './publication-projects';
-import { PublicationExitCountdown, publicationExitProgress, publicationScrollY, updatePublicationScrollEffects } from './publication-scroll-effects';
+import { PublicationExitCountdown, publicationExitProgress, publicationScrollY } from './publication-scroll-effects';
 
 @Component({
   standalone: true,
   imports: [RouterLink],
   template: `
-    <section #scroller id="publikacje" class="publications-page" aria-labelledby="publications-title">
+    <section id="publikacje" class="publications-page" aria-labelledby="publications-title">
       <header class="publications-heading">
         <a class="back-link" routerLink="/" fragment="publikacje">
           <span aria-hidden="true">←</span> Wszystkie kategorie
@@ -32,9 +32,9 @@ import { PublicationExitCountdown, publicationExitProgress, publicationScrollY, 
           <a
             class="publication-card publication-sheet"
             [id]="'publication-' + project.slug"
-            [class.publication-sheet--reversed]="index % 2 === 1"
             [routerLink]="['/publikacje', project.slug]"
             [attr.aria-label]="'Otwórz publikację: ' + project.name"
+            [style.--waterfall-index]="index"
             (pointerenter)="cursorVisible.set(true)"
             (pointerleave)="cursorVisible.set(false)">
             <span class="publication-image publication-visual">
@@ -106,7 +106,6 @@ export class PublicationsComponent implements AfterViewInit, OnDestroy {
   readonly publicationListPercent = signal(0);
   readonly contactExitError = signal('');
 
-  private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
   private readonly cursor = viewChild.required<ElementRef<HTMLElement>>('cursor');
   private readonly contactTrack = viewChild.required<ElementRef<HTMLElement>>('contactTrack');
   private readonly contact = viewChild.required<ElementRef<HTMLElement>>('contact');
@@ -120,16 +119,12 @@ export class PublicationsComponent implements AfterViewInit, OnDestroy {
   private removePointerListener?: () => void;
   private removeResizeListener?: () => void;
   private removeInteractionListeners: (() => void)[] = [];
-  private settleTimer?: number;
-  private settleFrame?: number;
-  private pointerDown = false;
   private resizeObserver?: ResizeObserver;
   private reducedMotionQuery?: MediaQueryList;
   private prefersReducedMotion = false;
   private headerHeight = 0;
   private readonly onMotionPreferenceChange = (event: MediaQueryListEvent): void => {
     this.prefersReducedMotion = event.matches;
-    this.cancelSettling();
     this.scheduleScrollUpdate();
   };
 
@@ -143,7 +138,6 @@ export class PublicationsComponent implements AfterViewInit, OnDestroy {
   ngAfterViewInit(): void {
     const header = document.querySelector<HTMLElement>('.site-header');
     const updateHeaderHeight = (): void => {
-      this.cancelSettling();
       this.allowContactExit = false;
       this.headerHeight = header?.getBoundingClientRect().height ?? 0;
       this.renderer.setStyle(
@@ -167,7 +161,6 @@ export class PublicationsComponent implements AfterViewInit, OnDestroy {
     this.reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.prefersReducedMotion = this.reducedMotionQuery.matches;
     this.reducedMotionQuery.addEventListener('change', this.onMotionPreferenceChange);
-    this.renderer.addClass(document.documentElement, 'publications-scroll-snap');
     updateHeaderHeight();
     const fragment = this.route.snapshot.fragment;
     if (fragment) {
@@ -200,14 +193,11 @@ export class PublicationsComponent implements AfterViewInit, OnDestroy {
         }
         this.lastScrollY = scrollY;
         this.scheduleScrollUpdate(scrollingDown);
-        this.scheduleSettling();
       });
       this.removeResizeListener = this.renderer.listen('window', 'resize', updateHeaderHeight);
 
       this.removeInteractionListeners = [
         this.renderer.listen('window', 'wheel', (event: WheelEvent) => {
-          this.cancelSettling();
-          this.scheduleSettling();
           if (!event.ctrlKey && Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
             if (event.deltaY < 0) {
               this.cancelContactExit();
@@ -216,7 +206,6 @@ export class PublicationsComponent implements AfterViewInit, OnDestroy {
           }
         }),
         this.renderer.listen('window', 'keydown', (event: KeyboardEvent) => {
-          this.cancelSettling();
           const scrollingDown = !event.defaultPrevented && (
             ['ArrowDown', 'PageDown', 'End'].includes(event.key) || (event.key === ' ' && !event.shiftKey)
           );
@@ -227,16 +216,7 @@ export class PublicationsComponent implements AfterViewInit, OnDestroy {
         }),
         ...['focusin', 'focusout', 'input'].map((type) => this.renderer.listen(
           this.contact().nativeElement, type, () => this.scheduleScrollUpdate()
-        )),
-        this.renderer.listen('window', 'pointerdown', () => {
-          this.pointerDown = true;
-          this.cancelSettling();
-          this.scheduleScrollUpdate();
-        }),
-        ...['pointerup', 'pointercancel'].map((type) => this.renderer.listen('window', type, () => {
-          this.pointerDown = false;
-          this.scheduleSettling();
-        }))
+        ))
       ];
 
       this.removePointerListener = this.renderer.listen('document', 'pointermove', (event: PointerEvent) => {
@@ -248,7 +228,6 @@ export class PublicationsComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.destroyed = true;
-    this.renderer.removeClass(document.documentElement, 'publications-scroll-snap');
     this.renderer.removeStyle(document.documentElement, '--site-header-height', RendererStyleFlags2.DashCase);
     this.resizeObserver?.disconnect();
     this.reducedMotionQuery?.removeEventListener('change', this.onMotionPreferenceChange);
@@ -257,62 +236,9 @@ export class PublicationsComponent implements AfterViewInit, OnDestroy {
     this.removeResizeListener?.();
     this.removeInteractionListeners.forEach((remove) => remove());
     this.cancelContactExit();
-    this.cancelSettling();
     if (this.scrollFrame !== undefined) {
       window.cancelAnimationFrame(this.scrollFrame);
     }
-  }
-
-  private cancelSettling(): void {
-    window.clearTimeout(this.settleTimer);
-    if (this.settleFrame !== undefined) {
-      window.cancelAnimationFrame(this.settleFrame);
-      this.settleFrame = undefined;
-    }
-  }
-
-  private scheduleSettling(): void {
-    window.clearTimeout(this.settleTimer);
-    if (this.prefersReducedMotion || this.pointerDown || this.settleFrame !== undefined) {
-      return;
-    }
-    this.settleTimer = window.setTimeout(() => this.settleToPublication(), 450);
-  }
-
-  private settleToPublication(): void {
-    if (document.activeElement?.closest('input, textarea, select, [contenteditable="true"], .publication-card:focus-visible')) {
-      return;
-    }
-
-    const sections = Array.from(
-      this.scroller().nativeElement.querySelectorAll<HTMLElement>('.publications-heading, .publication-card, .publication-contact'),
-      (section) => section.getBoundingClientRect()
-    );
-    const start = window.scrollY;
-    const availableHeight = window.innerHeight - this.headerHeight;
-    const contact = sections[sections.length - 1];
-    if (contact.top <= this.headerHeight || sections.some((rect) => (
-      rect.height > availableHeight + 1 && rect.top < this.headerHeight - 1 && rect.bottom > window.innerHeight + 1
-    ))) {
-      return;
-    }
-
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    const target = sections
-      .map((rect) => Math.max(0, Math.min(maxScroll, start + rect.top - this.headerHeight)))
-      .reduce((nearest, position) => Math.abs(position - start) < Math.abs(nearest - start) ? position : nearest);
-    if (Math.abs(target - start) < 1) {
-      return;
-    }
-
-    const startedAt = performance.now();
-    const animate = (now: number): void => {
-      const progress = Math.min(1, (now - startedAt) / 900);
-      const eased = progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
-      window.scrollTo({ top: start + (target - start) * eased, behavior: 'instant' });
-      this.settleFrame = progress < 1 ? window.requestAnimationFrame(animate) : undefined;
-    };
-    this.settleFrame = window.requestAnimationFrame(animate);
   }
 
   private scheduleScrollUpdate(allowContactExit = false): void {
@@ -326,9 +252,6 @@ export class PublicationsComponent implements AfterViewInit, OnDestroy {
       const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       this.publicationListPercent.set(
         maxScroll === 0 ? 0 : Math.round(publicationScrollY() / maxScroll * 100)
-      );
-      updatePublicationScrollEffects(
-        this.scroller().nativeElement, this.headerHeight, this.prefersReducedMotion, this.renderer
       );
       const allowExit = this.allowContactExit;
       this.allowContactExit = false;
@@ -367,7 +290,6 @@ export class PublicationsComponent implements AfterViewInit, OnDestroy {
 
   private returnHome(): void {
     this.returningHome = true;
-    this.cancelSettling();
     this.zone.run(() => {
       try {
         void this.router.navigate(['/']).then((navigated) => {

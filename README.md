@@ -49,19 +49,14 @@ Create a production build with `npm run build`.
 
 ## Publications
 
-`/publikacje` uses alternating white photo-and-title spreads without descriptions, slower-moving
-photographs and scroll-linked title blur that builds three times more slowly
-(up to 4 px). After a 450 ms pause, scrolling gently
-settles to the nearest spread over 900 ms rather than forcing native scroll snap.
-Wheel, pointer and keyboard input interrupt this settling immediately. It is
-disabled with reduced motion, while editing form fields, inside taller-than-screen
-spreads and after reaching the contact section. Opening a
-publication shows all its photographs in a vertically scrolling series, with
-alternating photo/description-and-title spreads. The first spread preserves the
-orientation from the publication list. Both views share the same image parallax
-and slow title blur (up to 4 px). Clicking a photograph or using its back link
-returns to the publication list. Reduced-motion preferences disable the parallax
-and title effects.
+`/publikacje` shows projects together in a responsive masonry layout with varied
+image proportions. Cards animate into view in a short waterfall sequence, and
+the list scrolls freely. Opening a publication shows all its photographs in a
+vertically scrolling series, with alternating photo/description-and-title
+spreads. The first spread preserves the orientation from the publication list.
+Both views share the same image parallax and slow title blur (up to 4 px).
+Clicking a photograph or using its back link returns to the publication list.
+Reduced-motion preferences disable the parallax, title and entrance effects.
 
 On `/publikacje`, a fixed percentage counter tracks scroll progress through
 the publication list and contact section.

@@ -35,6 +35,7 @@ import { PublicationExitCountdown, publicationExitProgress, publicationScrollY, 
             [class.publication-sheet--reversed]="index % 2 === 1"
             [routerLink]="['/publikacje', project.slug]"
             [attr.aria-label]="'Otwórz publikację: ' + project.name"
+            [style.--drop-order]="projects.length - index - 1"
             (pointerenter)="cursorVisible.set(true)"
             (pointerleave)="cursorVisible.set(false)">
             <span class="publication-image publication-visual">

@@ -76,9 +76,6 @@ import { weddingStories } from './wedding-stories';
             <div class="publication-progress" role="progressbar" aria-label="Postęp do następnej publikacji"
               aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="publicationExitPercent()">
               <span>{{ publicationExitPercent() }}%</span>
-              <span class="publication-progress-track">
-                <span [style.transform]="'scaleY(' + publicationExitPercent() / 100 + ')'"></span>
-              </span>
             </div>
           </div>
         } @else {
@@ -163,9 +160,7 @@ import { weddingStories } from './wedding-stories';
       <dialog #lightbox class="lightbox" aria-label="Podgląd fotografii" (click)="closeOnBackdrop($event)" (close)="clearSelectedPhoto()" (keydown.arrowleft)="movePhoto(-1)" (keydown.arrowright)="movePhoto(1)">
         <button class="lightbox-close" type="button" aria-label="Zamknij podgląd" (click)="closeLightbox()">×</button>
         @if (selectedImage(); as image) {
-          <button class="lightbox-control previous" type="button" aria-label="Poprzednie zdjęcie" (click)="movePhoto(-1)">←</button>
           <img [src]="image" [alt]="currentCategory.name + ' — powiększone zdjęcie'">
-          <button class="lightbox-control next" type="button" aria-label="Następne zdjęcie" (click)="movePhoto(1)">→</button>
           <p>{{ (selectedIndex() ?? 0) + 1 }} / {{ currentCategory.images.length }}</p>
         }
       </dialog>

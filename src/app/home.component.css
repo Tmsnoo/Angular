@@ -247,19 +247,13 @@ h1 em {
   color: var(--paper);
 }
 
-/* The stretched link must use the full section as its containing block. */
-.folder-section--linked .folder-content {
-  position: static;
-}
-
-.folder-section--linked .folder-cta::after {
+.folder-section-link {
   position: absolute;
   z-index: 1;
   inset: 0;
-  content: "";
 }
 
-.folder-section--linked:has(.folder-cta:focus-visible) {
+.folder-section--linked:has(.folder-section-link:focus-visible) {
   outline: 2px solid var(--paper);
   outline-offset: -4px;
 }
@@ -296,31 +290,6 @@ h1 em {
   color: var(--ink);
 }
 
-.folder-tab--portrait {
-  background: var(--paper);
-  color: var(--ink);
-}
-
-.folder-tab--scene {
-  background: var(--paper);
-  color: var(--ink);
-}
-
-.folder-tab--gastro {
-  background: var(--paper);
-  color: var(--ink);
-}
-
-.folder-tab--voice {
-  background: var(--paper);
-  color: var(--ink);
-}
-
-.folder-tab--publications {
-  background: var(--paper);
-  color: var(--ink);
-}
-
 .folder-section h2 {
   max-width: 65rem;
   margin-top: 1rem;
@@ -336,7 +305,6 @@ h1 em {
   line-height: 1.8;
 }
 
-.folder-cta,
 .folder-contact {
   display: inline-flex;
   align-items: center;
@@ -355,7 +323,6 @@ h1 em {
   transition: color 180ms ease, background 180ms ease;
 }
 
-.folder-cta:hover,
 .folder-contact:hover {
   border-color: var(--accent);
   background: var(--paper);

@@ -89,7 +89,7 @@ h1 span {
 }
 
 .publication-contact-track {
-  min-height: calc(var(--contact-height, 100svh) + 75svh);
+  min-height: calc(var(--contact-height, 100svh) + 300svh);
   overflow: clip;
 }
 
@@ -148,12 +148,6 @@ h1 span {
 .publication-contact > div > .publication-exit-hint {
   margin-top: 2rem;
   font-size: 0.7rem;
-}
-
-.publication-exit-hint span {
-  display: inline-block;
-  margin-left: 0.5rem;
-  font-variant-numeric: tabular-nums;
 }
 
 .publication-contact > div > .publication-home-link {

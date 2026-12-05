@@ -99,18 +99,10 @@ interface FolderSection {
           <div class="folder-shade" aria-hidden="true"></div>
         }
         <div class="folder-content">
-          <div
-            class="folder-tab"
-            [class.folder-tab--wedding]="folder.kind === 'wedding'"
-            [class.folder-tab--portrait]="folder.slug === 'portret'"
-            [class.folder-tab--scene]="folder.slug === 'scena'"
-            [class.folder-tab--gastro]="folder.slug === 'gastro'"
-            [class.folder-tab--voice]="folder.slug === 'nagranialektorskie'"
-            [class.folder-tab--publications]="folder.kind === 'publications'">
-            <span>{{ folder.number }}</span>{{ folder.name }}
-          </div>
-
           @if (folder.kind === 'wedding') {
+            <div class="folder-tab folder-tab--wedding">
+              <span>{{ folder.number }}</span>{{ folder.name }}
+            </div>
             <p class="eyebrow"><span></span> Reportaże ślubne / Polska i dalej</p>
             <h2 id="folder-title-sluby">Każda miłość<br><em>ma swoją historię.</em></h2>
             <p class="folder-description">Prawdziwe chwile, bliskie kadry i historie, które mają swój rytm.</p>
@@ -133,18 +125,17 @@ interface FolderSection {
             <p class="eyebrow"><span></span> Muzyka / scena / reportaż</p>
             <h2 id="folder-title-publikacje">Publikacje.</h2>
             <p class="folder-description">Kadry z koncertów, projektów muzycznych i historii, które trafiły do publikacji.</p>
-            <a class="folder-cta" routerLink="/publikacje">
-              Zobacz publikacje
-            </a>
           } @else {
             <p class="eyebrow"><span></span> Portfolio / {{ folder.number }}</p>
             <h2 [id]="'folder-title-' + folder.id">{{ folder.name }}</h2>
             <p class="folder-description">Wybrane kadry z tej zakładki. Otwórz pełną galerię i poznaj wszystkie historie.</p>
-            <a class="folder-cta" [routerLink]="['/portfolio', folder.slug]">
-              Otwórz pełną galerię
-            </a>
           }
         </div>
+        @if (folder.kind !== 'wedding') {
+          <a class="folder-section-link"
+            [routerLink]="folder.kind === 'publications' ? ['/publikacje'] : ['/portfolio', folder.slug]"
+            [attr.aria-label]="folder.kind === 'publications' ? 'Otwórz listę publikacji' : 'Otwórz galerię: ' + folder.name"></a>
+        }
       </section>
     }
 

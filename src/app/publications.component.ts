@@ -63,7 +63,7 @@ import { PublicationExitCountdown, publicationExitProgress, publicationScrollY, 
             <h2 id="publication-contact-title">Masz pomysł?<br><em>Porozmawiajmy.</em></h2>
             <p>Napisz kilka słów o swoim projekcie. Formularz przygotuje wiadomość w Twojej aplikacji pocztowej.</p>
             <a href="mailto:kontakt@mateuszczech.com">kontakt&#64;mateuszczech.com</a>
-            <p class="publication-exit-hint">Przewiń dalej, aby wrócić na stronę główną <span aria-hidden="true">{{ contactExitPercent() }}%</span></p>
+            <p class="publication-exit-hint">Przewiń dalej, aby wrócić na stronę główną</p>
             <a class="publication-home-link" routerLink="/">Strona główna</a>
             @if (contactExitError()) {
               <p role="alert">{{ contactExitError() }}</p>
@@ -89,6 +89,11 @@ import { PublicationExitCountdown, publicationExitProgress, publicationScrollY, 
       </div>
     </section>
 
+    <div class="publication-progress" role="progressbar" aria-label="Postęp przewijania publikacji"
+      aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="publicationListPercent()">
+      <span>{{ publicationListPercent() }}%</span>
+    </div>
+
     <div #cursor class="publication-cursor" [class.is-visible]="cursorVisible()" aria-hidden="true">
       <span>OTWÓRZ</span>
     </div>
@@ -98,7 +103,7 @@ import { PublicationExitCountdown, publicationExitProgress, publicationScrollY, 
 export class PublicationsComponent implements AfterViewInit, OnDestroy {
   readonly projects = publicationProjects;
   readonly cursorVisible = signal(false);
-  readonly contactExitPercent = signal(0);
+  readonly publicationListPercent = signal(0);
   readonly contactExitError = signal('');
 
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
@@ -318,6 +323,10 @@ export class PublicationsComponent implements AfterViewInit, OnDestroy {
 
     this.scrollFrame = window.requestAnimationFrame(() => {
       this.scrollFrame = undefined;
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      this.publicationListPercent.set(
+        maxScroll === 0 ? 0 : Math.round(publicationScrollY() / maxScroll * 100)
+      );
       updatePublicationScrollEffects(
         this.scroller().nativeElement, this.headerHeight, this.prefersReducedMotion, this.renderer
       );
@@ -335,7 +344,6 @@ export class PublicationsComponent implements AfterViewInit, OnDestroy {
     const hasDraft = Array.from(contact.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea'))
       .some((field) => field.value.length > 0);
     const percent = Math.round(progress * 100);
-    this.contactExitPercent.set(percent);
     this.renderer.setStyle(
       contact,
       '--contact-scale',

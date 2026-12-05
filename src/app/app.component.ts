@@ -37,14 +37,15 @@ interface NavigationItem extends NavigationLink {
             <li class="nav-item" [class.nav-item--open]="openMenu() === item.id"
               (pointerenter)="openOnHover(item, $event)"
               (pointerleave)="closeOnLeave($event)"
+              (focusin)="openOnFocus(item)"
               (focusout)="closeOnBlur($event)">
               @if (item.children; as children) {
-                <button class="nav-link" type="button"
+                <a class="nav-link" [routerLink]="item.path" [fragment]="item.fragment"
                   [attr.aria-expanded]="openMenu() === item.id"
                   [attr.aria-controls]="'nav-' + item.id"
-                  (click)="openMenu.set(openMenu() === item.id ? null : item.id)">
+                  (click)="openMenu.set(null)">
                   {{ item.label }}
-                </button>
+                </a>
                 <ul class="nav-dropdown" [id]="'nav-' + item.id" [hidden]="openMenu() !== item.id">
                   <li class="nav-overview">
                     <a [routerLink]="item.path" [fragment]="item.fragment" (click)="openMenu.set(null)">
@@ -118,6 +119,10 @@ export class AppComponent {
     }
   }
 
+  openOnFocus(item: NavigationItem): void {
+    this.openMenu.set(item.children ? item.id : null);
+  }
+
   closeOnLeave(event: PointerEvent): void {
     if (event.pointerType === 'mouse' && event.currentTarget instanceof HTMLElement
       && !event.currentTarget.contains(document.activeElement)) {
@@ -142,7 +147,7 @@ export class AppComponent {
     if (this.openMenu() !== null) {
       event.preventDefault();
       event.stopPropagation();
-      const trigger = this.primaryNav()?.nativeElement.querySelector<HTMLButtonElement>('.nav-item--open > button');
+      const trigger = this.primaryNav()?.nativeElement.querySelector<HTMLElement>('.nav-item--open > .nav-link');
       this.openMenu.set(null);
       trigger?.focus();
     }

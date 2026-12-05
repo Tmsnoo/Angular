@@ -45,6 +45,21 @@ body:has(.publications-page, .publication-gallery-page) {
   color-scheme: light;
 }
 
+.publication-progress {
+  position: fixed;
+  z-index: 10;
+  top: 50%;
+  left: clamp(1.25rem, 3vw, 2rem);
+  transform: translateY(-50%);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+
 body:has(.publications-page, .publication-gallery-page) .site-header,
 body:has(.publications-page, .publication-gallery-page) .site-footer {
   background: var(--publication-surface);

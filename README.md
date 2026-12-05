@@ -63,10 +63,13 @@ and slow title blur (up to 4 px). Clicking a photograph or using its back link
 returns to the publication list. Reduced-motion preferences disable the parallax
 and title effects.
 
-The last photograph of each publication stays in view for an additional 300% of
-the viewport's height of scrolling. A fixed side progress indicator remains
-visible throughout the gallery and fills during this extended scroll. The
-photograph enlarges by up to 6%. At 100%, the gallery returns to `/publikacje`
+On `/publikacje`, a fixed percentage counter tracks scroll progress through
+the publication list and contact section.
+
+The last photograph of each publication stays in view for an additional 200% of
+the viewport's height of scrolling. A fixed percentage counter remains visible
+throughout the gallery and tracks this extended scroll. The photograph enlarges
+by up to 6%. At 100%, the gallery returns to `/publikacje`
 after the same 350 ms exit delay used by the contact section. Further downward
 scrolling does not postpone the return; scrolling up reverses the zoom and
 cancels it. Safari's elastic bounce outside the page's scroll range does not
@@ -78,7 +81,7 @@ optional `description`. Projects without one display a 500-character Lorem ipsum
 placeholder. The contact form at the end prepares a `mailto:` message in the
 visitor's email application; it does not send email through a server.
 
-At the end of `/publikacje`, the contact section stays in view for another 75% of
+At the end of `/publikacje`, the contact section stays in view for another 300% of
 the viewport's height of scrolling and gradually enlarges by up to 6%. Continuing
 down returns to the top of the home page 350 ms after the counter reaches 100%,
 allowing the current scroll gesture to finish. Further downward scrolling or

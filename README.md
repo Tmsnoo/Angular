@@ -51,8 +51,9 @@ Create a production build with `npm run build`.
 
 `/publikacje` uses alternating white photo-and-title spreads without descriptions, slower-moving
 photographs and scroll-linked title blur that builds three times more slowly
-(up to 4 px). On entry, the spreads briefly fall into place in reverse order,
-starting with the last publication. After a 450 ms pause, scrolling gently
+(up to 4 px). On entry, representative photos fall in sequence from the last
+publication to the first, then the original first spread remains in place.
+After a 450 ms pause, scrolling gently
 settles to the nearest spread over 900 ms rather than forcing native scroll snap.
 Wheel, pointer and keyboard input interrupt this settling immediately. It is
 disabled with reduced motion, while editing form fields, inside taller-than-screen

@@ -13,6 +13,20 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { publicationProjects } from './publication-projects';
 import { PublicationExitCountdown, publicationExitProgress, publicationScrollY, updatePublicationScrollEffects } from './publication-scroll-effects';
 
+interface PublicationIntroPhoto {
+  readonly slug: string;
+  readonly name: string;
+  readonly src: string;
+}
+
+interface PublicationIntro {
+  readonly photos: readonly PublicationIntroPhoto[];
+  readonly top: number;
+  readonly left: number;
+  readonly width: number;
+  readonly height: number;
+}
+
 @Component({
   standalone: true,
   imports: [RouterLink],
@@ -35,13 +49,13 @@ import { PublicationExitCountdown, publicationExitProgress, publicationScrollY, 
             [class.publication-sheet--reversed]="index % 2 === 1"
             [routerLink]="['/publikacje', project.slug]"
             [attr.aria-label]="'Otwórz publikację: ' + project.name"
-            [style.--drop-order]="projects.length - index - 1"
             (pointerenter)="cursorVisible.set(true)"
             (pointerleave)="cursorVisible.set(false)">
             <span class="publication-image publication-visual">
               <img
                 [src]="project.images[0]"
                 [alt]="project.name"
+                [class.publication-intro-hidden]="index === 0 && publicationIntro() !== null"
                 [attr.fetchpriority]="index === 0 ? 'high' : 'auto'"
                 [attr.loading]="index < 2 ? 'eager' : 'lazy'"
                 decoding="async">
@@ -56,6 +70,20 @@ import { PublicationExitCountdown, publicationExitProgress, publicationScrollY, 
           </a>
         }
       </nav>
+
+      @if (publicationIntro(); as intro) {
+        <div class="publication-intro" aria-hidden="true"
+          [style.--intro-top]="intro.top + 'px'"
+          [style.--intro-left]="intro.left + 'px'"
+          [style.--intro-width]="intro.width + 'px'"
+          [style.--intro-height]="intro.height + 'px'">
+          @for (photo of intro.photos; track photo.slug; let index = $index; let last = $last) {
+            <img class="publication-intro-photo" [src]="photo.src" alt=""
+              [style.--drop-order]="index"
+              (animationend)="last && finishPublicationIntro()">
+          }
+        </div>
+      }
 
       <div #contactTrack class="publication-contact-track">
         <section #contact id="publication-contact" class="publication-contact" aria-labelledby="publication-contact-title">
@@ -106,6 +134,7 @@ export class PublicationsComponent implements AfterViewInit, OnDestroy {
   readonly cursorVisible = signal(false);
   readonly publicationListPercent = signal(0);
   readonly contactExitError = signal('');
+  readonly publicationIntro = signal<PublicationIntro | null>(null);
 
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
   private readonly cursor = viewChild.required<ElementRef<HTMLElement>>('cursor');
@@ -130,6 +159,9 @@ export class PublicationsComponent implements AfterViewInit, OnDestroy {
   private headerHeight = 0;
   private readonly onMotionPreferenceChange = (event: MediaQueryListEvent): void => {
     this.prefersReducedMotion = event.matches;
+    if (event.matches) {
+      this.finishPublicationIntro();
+    }
     this.cancelSettling();
     this.scheduleScrollUpdate();
   };
@@ -185,6 +217,7 @@ export class PublicationsComponent implements AfterViewInit, OnDestroy {
       });
     } else {
       window.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+      requestAnimationFrame(() => void this.startPublicationIntro());
     }
     this.resizeObserver = new ResizeObserver(updateHeaderHeight);
     this.resizeObserver.observe(this.contact().nativeElement);
@@ -196,6 +229,9 @@ export class PublicationsComponent implements AfterViewInit, OnDestroy {
       this.removeScrollListener = this.renderer.listen('window', 'scroll', () => {
         const scrollY = publicationScrollY();
         const scrollingDown = scrollY > this.lastScrollY;
+        if (scrollY > 0 && this.publicationIntro()) {
+          this.finishPublicationIntro();
+        }
         if (scrollY < this.lastScrollY) {
           this.cancelContactExit();
         }
@@ -249,6 +285,7 @@ export class PublicationsComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    this.finishPublicationIntro();
     this.renderer.removeClass(document.documentElement, 'publications-scroll-snap');
     this.renderer.removeStyle(document.documentElement, '--site-header-height', RendererStyleFlags2.DashCase);
     this.resizeObserver?.disconnect();
@@ -264,6 +301,73 @@ export class PublicationsComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  private async startPublicationIntro(): Promise<void> {
+    if (this.prefersReducedMotion || this.destroyed) {
+      return;
+    }
+
+    const photos = this.projects.slice().reverse().map((project) => ({
+      slug: project.slug,
+      name: project.name,
+      src: project.images[0]
+    }));
+    const loadedPhotos = await Promise.all(photos.map(async (photo) => {
+      const image = new Image();
+      image.src = photo.src;
+      try {
+        await image.decode();
+        return photo;
+      } catch (error: unknown) {
+        console.error(`Could not load the intro image for publication "${photo.name}".`, error);
+        return null;
+      }
+    }));
+
+    if (this.destroyed || this.prefersReducedMotion) {
+      return;
+    }
+
+    const readyPhotos = loadedPhotos.filter((photo): photo is PublicationIntroPhoto => photo !== null);
+    if (readyPhotos.length < 2) {
+      return;
+    }
+
+    const targetImage = this.scroller().nativeElement.querySelector<HTMLImageElement>(
+      '#publication-niechec .publication-visual img'
+    );
+    if (!targetImage) {
+      console.error('Could not find the first publication image for the intro animation.');
+      return;
+    }
+
+    const initialBounds = targetImage.getBoundingClientRect();
+    if (initialBounds.bottom <= 0 || initialBounds.top >= window.innerHeight) {
+      return;
+    }
+
+    if (initialBounds.width <= 0 || initialBounds.height <= 0) {
+      console.error('The first publication image has no visible size for the intro animation.');
+      return;
+    }
+
+    this.cancelSettling();
+    const { top, left } = targetImage.getBoundingClientRect();
+    this.publicationIntro.set({
+      photos: readyPhotos,
+      top,
+      left,
+      width: initialBounds.width,
+      height: initialBounds.height
+    });
+  }
+
+  finishPublicationIntro(): void {
+    if (this.publicationIntro()) {
+      this.publicationIntro.set(null);
+      this.scheduleSettling();
+    }
+  }
+
   private cancelSettling(): void {
     window.clearTimeout(this.settleTimer);
     if (this.settleFrame !== undefined) {
@@ -274,7 +378,7 @@ export class PublicationsComponent implements AfterViewInit, OnDestroy {
 
   private scheduleSettling(): void {
     window.clearTimeout(this.settleTimer);
-    if (this.prefersReducedMotion || this.pointerDown || this.settleFrame !== undefined) {
+    if (this.destroyed || this.publicationIntro() || this.prefersReducedMotion || this.pointerDown || this.settleFrame !== undefined) {
       return;
     }
     this.settleTimer = window.setTimeout(() => this.settleToPublication(), 450);
